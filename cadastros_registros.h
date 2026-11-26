@@ -4,7 +4,11 @@
 
 int gerarIdentificador(int *prefixo, int *identificador);
 
-void cadastro_usuario(usuario usuarios[], int contadorU, int *prefixoU,int *identificadorU);
+void gerarData(data *dataRegistrar);
+
+void salvarRegistro(int tipo,const void *registro,int contadorE,const usuario *vetorU,int contadorU,const livro *vetorL,int contadorL);
+
+void cadastroUsuario(usuario **usuarios, int *contadorU, int *prefixoU,int *identificadorU);
 
 
 

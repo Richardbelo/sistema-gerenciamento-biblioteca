@@ -1,6 +1,162 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "cadastros_registros.h"
+#include "buscas.h"
+
+void salvarRegistro(int tipo,const void *registro,int contadorE,const usuario *vetorU,int contadorU,const livro *vetorL,int contadorL){
+    switch (tipo)
+    {
+    case 1:{
+       const usuario *usuarios = registro;
+       FILE *arquivo = fopen("usuarios.txt","w");
+       if(arquivo == NULL){
+        printf("Não foi possível abrir o arquivo usuarios.txt\n");
+        system("pause");
+        break;
+       }
+       fprintf(arquivo,"=====================================================\n");
+       fprintf(arquivo,"USUÁRIOS REGISTRADOS ATUALMENTE:\n");
+       fprintf(arquivo,"=====================================================\n");
+       for(int i = 0;i < contadorU;i++){
+        fprintf(arquivo,"Nome do usuário: %s\n", usuarios[i].nome);
+        fprintf(arquivo,"Curso: %s\n", usuarios[i].curso);
+        fprintf(arquivo,"Matricula: %d\n", usuarios[i].matricula);
+        fprintf(arquivo,"Telefone: %s\n", usuarios[i].telefone);
+        fprintf(arquivo,"Data de cadastro: %02d/%02d/%d\n", usuarios[i].dataCadastro.dias,usuarios[i].dataCadastro.meses,usuarios[i].dataCadastro.anos);
+        fprintf(arquivo,"=====================================================\n");
+       }
+       fclose(arquivo);
+        break;
+    }
+    case 2:{
+        const livro *livros = registro;
+        FILE *arquivo = fopen("livros.txt","w");
+        if(arquivo == NULL){
+          printf("Não foi possível abrir o arquivo livros.txt\n");
+          system("pause");
+          break;
+        }
+       fprintf(arquivo,"=====================================================\n");
+       fprintf(arquivo,"LIVROS REGISTRADOS ATUALMENTE:\n");
+       fprintf(arquivo,"=====================================================\n");
+       for(int i = 0;i < contadorL;i++){
+            fprintf(arquivo,"Título do livro: %s\n", livros[i].titulo);
+            fprintf(arquivo,"Código: %d\n", livros[i].codigo);
+            fprintf(arquivo,"Autoria: %s\n", livros[i].autor);
+            fprintf(arquivo,"Editora: %s\n", livros[i].editora);
+            if(livros[i].disponivel){
+                fprintf(arquivo,"Livro disponível para empréstimo.\n");
+            }else{
+                fprintf(arquivo,"Livro indisponível para empréstimo\n");
+            }
+            fprintf(arquivo,"Exemplares disponíveis: %d\n", livros[i].exemplaresDisponiveis);
+            fprintf(arquivo,"Ano de publicação: %d\n", livros[i].anoPublicacao);
+            fprintf(arquivo,"=====================================================\n");
+       }
+       fclose(arquivo);
+       break;
+    }
+    case 3:{
+        const emprestimo *emprestimos = registro; 
+        int indiceL,indiceU;
+        FILE *arquivo = fopen("emprestimos.txt","w");
+
+        if(arquivo == NULL){
+            printf("Não foi possível acessar o arquivo emprestimos.txt\n");
+            system("pause");
+            break;
+        }
+       fprintf(arquivo,"=====================================================\n");
+       fprintf(arquivo,"EMPRÉSTIMOS REGISTRADOS ATUALMENTE:\n");
+       fprintf(arquivo,"=====================================================\n");
+       for(int i = 0;i < contadorE;i++){
+        fprintf(arquivo,"Código do Empréstimo: %d\n", emprestimos[i].codigoEmprestimo);
+        indiceU = buscaNum(1,vetorU,contadorU,emprestimos[i].matriculaUsuario);
+        fprintf(arquivo,"Nome do Usuário: %s\n", vetorU[indiceU].nome);
+        fprintf(arquivo,"Matricula do Usuário: %d\n", emprestimos[i].matriculaUsuario);
+        indiceL = buscaNum(2,vetorL,contadorL,emprestimos[i].codigoLivro);
+        fprintf(arquivo,"Título do Livro: %s\n", vetorL[indiceL].titulo);
+        fprintf(arquivo,"Código do Livro: %d\n", emprestimos[i].codigoLivro);
+        fprintf(arquivo,"Data do pedido: %02d/%02d/%d\n", emprestimos[i].dataEmprestimo.dias, emprestimos[i].dataEmprestimo.meses, emprestimos[i].dataEmprestimo.anos);
+        fprintf(arquivo,"Data de entrega: %02d/%02d/%d\n", emprestimos[i].dataEntrega.dias, emprestimos[i].dataEntrega.meses, emprestimos[i].dataEntrega.anos);
+       if(emprestimos[i].emprestimoAtivo){
+            fprintf(arquivo,"Ainda está ativo\n");
+        }else{
+            fprintf(arquivo,"Está inativo\n");
+        }
+        fprintf(arquivo,"=====================================================\n");
+       }
+       fclose(arquivo);
+       break;
+    }
+    }
+}
+
+void gerarData(data *dataRegistrar){
+    bool validador;
+    do
+    {
+        system("cls");
+       printf("Digite o ano do registro de 2017 a 2026:\n");
+       scanf("%d", &dataRegistrar->anos);
+       if (dataRegistrar->anos >= 2017 && dataRegistrar->anos <= 2026)
+       {
+        validador = true;
+       }else{
+        printf("Ano registrado está menor que o mínimo ou maior que o máximo\n");
+        system("pause");
+        validador = false;
+       }
+       
+    } while (!validador);
+    
+     do
+    {
+        system("cls");
+       printf("Digite o mês do registro de 1 a 12:\n");
+       scanf("%d", &dataRegistrar->meses);
+       if (dataRegistrar->meses >= 1 && dataRegistrar->meses <= 12)
+       {
+        validador = true;
+       }else{
+        printf("Mês registrado está menor que o mínimo ou maior que o máximo\n");
+        system("pause");
+        validador = false;
+       }
+    } while (!validador);
+    
+  int limiteDias;
+  if(dataRegistrar->meses == 2){
+     if((dataRegistrar->anos % 4 == 0 && dataRegistrar->anos % 100 != 0)|| dataRegistrar->anos % 400 == 0){
+            limiteDias = 29;
+     }else{
+            limiteDias = 28;
+     }
+       }else{
+        if (dataRegistrar->meses == 4 ||dataRegistrar->meses == 6 ||dataRegistrar->meses == 9||dataRegistrar->meses == 11){
+            limiteDias = 30;
+        }else{
+            limiteDias = 31;
+        }
+       }
+
+            do
+    {
+        system("cls");
+       printf("Digite o dia do registro de 1 a %d:\n", limiteDias);
+       scanf("%d", &dataRegistrar->dias);
+       if (dataRegistrar->dias >= 1 && dataRegistrar->dias <= limiteDias)
+       {
+        validador = true;
+       }else{
+        printf("Mês registrado está menor que o mínimo ou maior que o máximo\n");
+        system("pause");
+        validador = false;
+       }
+    } while (!validador);
+
+}
 
 int gerarIdentificador(int *prefixo, int *identificador){
     if(*identificador == 10){
@@ -14,6 +170,26 @@ int gerarIdentificador(int *prefixo, int *identificador){
     return identificante; 
 }
 
-void cadastro_usuario(usuario usuarios[], int contadorU, int *prefixoU,int *identificadorU){
-    usuarios[contadorU].matricula = gerarIdentificador(prefixoU,identificadorU);
+void cadastroUsuario(usuario **usuarios, int *contadorU, int *prefixoU,int *identificadorU){
+    (*usuarios)[*contadorU].matricula = gerarIdentificador(prefixoU,identificadorU);
+    getchar();
+    
+    printf("Digite o nome do novo usuário:\n");
+    fgets((*usuarios)[*contadorU].nome,sizeof((*usuarios)[*contadorU].nome),stdin);
+    (*usuarios)[*contadorU].nome[strcspn((*usuarios)[*contadorU].nome, "\n")] = '\0';
+    system("cls");
+
+    printf("\nDigite o curso do usuário:\n");
+    fgets((*usuarios)[*contadorU].curso,sizeof((*usuarios)[*contadorU].curso),stdin);
+    (*usuarios)[*contadorU].curso[strcspn((*usuarios)[*contadorU].curso, "\n")] = '\0';
+    system("cls");
+
+    printf("\ndigite o contato do usuário:\n");
+    fgets((*usuarios)[*contadorU].telefone,sizeof((*usuarios)[*contadorU].telefone),stdin);
+    (*usuarios)[*contadorU].telefone[strcspn((*usuarios)[*contadorU].telefone, "\n")] = '\0';
+    
+
+    gerarData(&(*usuarios)[*contadorU].dataCadastro);
+
+    (*contadorU)++;
 }

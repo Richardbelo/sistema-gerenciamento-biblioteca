@@ -1,6 +1,8 @@
 #include "cadastros_registros.h"
 #include "menus.h"
 #include <locale.h>
+#include <stdio.h>
+#include <stdlib.h>
 
 
 
@@ -10,11 +12,53 @@ int main() {
     system("cls");
     int contadorU = 0,prefixoU = 100,identificadorU = 0;
     int contadorL = 0,prefixoL = 100,identificadorL = 0;
-    int opc = 0;
+    int opc;
+    usuario *usuarios = NULL;
+    livro *livros = NULL;
+    emprestimo *emprestimos = NULL;
 
     do
     {
+        
+        do
+        {
+            printf(
+                "\n1. Gerenciar Usuários"
+                "\n2. Gerenciar Livros"
+                "\n3. Gerenciar Empréstimo"
+                "\n4. Consultas e Relatórios"
+                "\n5. Sair"
+                "\nFaça a sua escolha\n"
+            );
+             opc = escolherOpcao(5);
+             system("cls");
+        }while (opc == 0);
 
+        switch(opc){
+            case 1:
+                menuUsuario(&contadorU,&prefixoU,&identificadorU,&usuarios);
+                break;
+            case 2:
+
+                break;
+            case 3:
+
+                break;
+            case 4:
+
+                break;
+            case 5:
+                printf("Obrigado por utilizar o nosso sistema!\n");
+                free(usuarios);
+                usuarios = NULL;
+                free(livros);
+                livros = NULL;
+                free(emprestimos);
+                emprestimos = NULL;
+
+                break;
+        }
+        
     } while (opc != 5);
     
 

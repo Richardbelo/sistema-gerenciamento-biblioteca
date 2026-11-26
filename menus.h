@@ -1,8 +1,9 @@
 #ifndef MENUS_H
 #define MENUS_H
+#include "estruturas.h"
 
-int gerarMenu(int limite);
+int escolherOpcao(int limite);
 
-void menuUsuario();
+void menuUsuario(int *contadorU,int *prefixoU,int *identificadorU,usuario **usuarios);
 
 #endif
