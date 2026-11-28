@@ -42,6 +42,7 @@ void salvarRegistro(int tipo,const void *registro,int contadorE,const usuario *v
        fprintf(arquivo,"=====================================================\n");
        for(int i = 0;i < contadorL;i++){
             fprintf(arquivo,"Título do livro: %s\n", livros[i].titulo);
+            fprintf(arquivo,"Ano de publicação: %d\n", livros[i].anoPublicacao);
             fprintf(arquivo,"Código: %d\n", livros[i].codigo);
             fprintf(arquivo,"Autoria: %s\n", livros[i].autor);
             fprintf(arquivo,"Editora: %s\n", livros[i].editora);
@@ -51,7 +52,6 @@ void salvarRegistro(int tipo,const void *registro,int contadorE,const usuario *v
                 fprintf(arquivo,"Livro indisponível para empréstimo\n");
             }
             fprintf(arquivo,"Exemplares disponíveis: %d\n", livros[i].exemplaresDisponiveis);
-            fprintf(arquivo,"Ano de publicação: %d\n", livros[i].anoPublicacao);
             fprintf(arquivo,"=====================================================\n");
        }
        fclose(arquivo);
@@ -83,7 +83,7 @@ void salvarRegistro(int tipo,const void *registro,int contadorE,const usuario *v
        if(emprestimos[i].emprestimoAtivo){
             fprintf(arquivo,"Ainda está ativo\n");
         }else{
-            fprintf(arquivo,"Está inativo\n");
+            fprintf(arquivo,"Livro Devolvido\n");
         }
         fprintf(arquivo,"=====================================================\n");
        }
@@ -149,6 +149,7 @@ void gerarData(data *dataRegistrar){
        if (dataRegistrar->dias >= 1 && dataRegistrar->dias <= limiteDias)
        {
         validador = true;
+        system("cls");
        }else{
         printf("Mês registrado está menor que o mínimo ou maior que o máximo\n");
         system("pause");
@@ -179,12 +180,12 @@ void cadastroUsuario(usuario **usuarios, int *contadorU, int *prefixoU,int *iden
     (*usuarios)[*contadorU].nome[strcspn((*usuarios)[*contadorU].nome, "\n")] = '\0';
     system("cls");
 
-    printf("\nDigite o curso do usuário:\n");
+    printf("\nDigite o curso de %s:\n", (*usuarios)[*contadorU].nome);
     fgets((*usuarios)[*contadorU].curso,sizeof((*usuarios)[*contadorU].curso),stdin);
     (*usuarios)[*contadorU].curso[strcspn((*usuarios)[*contadorU].curso, "\n")] = '\0';
     system("cls");
 
-    printf("\ndigite o contato do usuário:\n");
+    printf("\ndigite o contato de %s:\n", (*usuarios)[*contadorU].nome);
     fgets((*usuarios)[*contadorU].telefone,sizeof((*usuarios)[*contadorU].telefone),stdin);
     (*usuarios)[*contadorU].telefone[strcspn((*usuarios)[*contadorU].telefone, "\n")] = '\0';
     
@@ -192,4 +193,84 @@ void cadastroUsuario(usuario **usuarios, int *contadorU, int *prefixoU,int *iden
     gerarData(&(*usuarios)[*contadorU].dataCadastro);
 
     (*contadorU)++;
+}
+
+void cadastroLivro(livro **livros, int *contadorL, int *prefixoL, int *identificadorL){
+    (*livros)[*contadorL].codigo = gerarIdentificador(prefixoL,identificadorL);
+    getchar();
+
+    printf("Digite o título do Livro:\n");
+    fgets((*livros)[*contadorL].titulo, sizeof((*livros)[*contadorL].titulo),stdin);
+    (*livros)[*contadorL].titulo[strcspn((*livros)[*contadorL].titulo, "\n")] = '\0';
+    system("cls");
+
+    printf("Digite o ano em que %s foi publicado:\n", (*livros)[*contadorL].titulo);
+    scanf("%d", &(*livros)[*contadorL].anoPublicacao);
+    getchar();
+    system("cls");
+
+    printf("Digite o nome do autor de %s:\n", (*livros)[*contadorL].titulo);
+    fgets((*livros)[*contadorL].autor,sizeof((*livros)[*contadorL].autor),stdin);
+    (*livros)[*contadorL].autor[strcspn((*livros)[*contadorL].autor, "\n")] = '\0';
+    system("cls");
+
+    printf("Digite o nome da editora de %s:\n", (*livros)[*contadorL].titulo);
+    fgets((*livros)[*contadorL].editora,sizeof((*livros)[*contadorL].editora),stdin);
+    (*livros)[*contadorL].editora[strcspn((*livros)[*contadorL].editora, "\n")] = '\0';
+
+    do
+    {
+        system("cls");
+        printf("\nDigite o número de exemplares de %s:\n", (*livros)[*contadorL].titulo);
+        scanf("%d", &(*livros)[*contadorL].exemplaresDisponiveis);
+        if( (*livros)[*contadorL].exemplaresDisponiveis < 0){
+            printf("Insira uma quantia que seje maior ou igual a 0.\n");
+            system("pause");
+        }
+    } while ((*livros)[*contadorL].exemplaresDisponiveis < 0);
+    
+    if((*livros)[*contadorL].exemplaresDisponiveis > 0){
+        (*livros)[*contadorL].disponivel = true;
+    }else{
+        (*livros)[*contadorL].disponivel = false;
+    }
+
+    (*contadorL)++;
+}
+
+void registroEmprestimo(emprestimo **emprestimos,int *contadorE,int *prefixoE,int *identificadorE){
+    (*emprestimos)[*contadorE].codigoEmprestimo = gerarIdentificador(prefixoE,identificadorE);
+
+    gerarData(&(*emprestimos)[*contadorE].dataEmprestimo);
+    int limiteDias;
+
+     if((*emprestimos)[*contadorE].dataEmprestimo.meses == 2){
+     if(((*emprestimos)[*contadorE].dataEmprestimo.anos % 4 == 0 && (*emprestimos)[*contadorE].dataEmprestimo.anos % 100 != 0)|| (*emprestimos)[*contadorE].dataEmprestimo.anos % 400 == 0){
+            limiteDias = 29;
+     }else{
+            limiteDias = 28;
+     }
+       }else{
+        if ((*emprestimos)[*contadorE].dataEmprestimo.meses == 4 ||(*emprestimos)[*contadorE].dataEmprestimo.meses == 6 ||(*emprestimos)[*contadorE].dataEmprestimo.meses == 9||(*emprestimos)[*contadorE].dataEmprestimo.meses == 11){
+            limiteDias = 30;
+        }else{
+            limiteDias = 31;
+        }
+       }
+    
+    (*emprestimos)[*contadorE].dataEntrega.anos = (*emprestimos)[*contadorE].dataEmprestimo.anos;
+    (*emprestimos)[*contadorE].dataEntrega.meses = (*emprestimos)[*contadorE].dataEmprestimo.meses;
+    (*emprestimos)[*contadorE].dataEntrega.dias = (*emprestimos)[*contadorE].dataEmprestimo.dias + 7;
+
+    if((*emprestimos)[*contadorE].dataEntrega.dias > limiteDias){
+        (*emprestimos)[*contadorE].dataEntrega.dias -= limiteDias;
+        (*emprestimos)[*contadorE].dataEntrega.meses++;
+        if((*emprestimos)[*contadorE].dataEntrega.meses > 12){
+            (*emprestimos)[*contadorE].dataEntrega.meses = 1;
+            (*emprestimos)[*contadorE].dataEntrega.anos++;
+        }
+    }
+    (*emprestimos)[*contadorE].emprestimoAtivo = true;
+    (*contadorE)++;
+
 }

@@ -10,6 +10,9 @@ void salvarRegistro(int tipo,const void *registro,int contadorE,const usuario *v
 
 void cadastroUsuario(usuario **usuarios, int *contadorU, int *prefixoU,int *identificadorU);
 
+void cadastroLivro(livro **livros, int *contadorL, int *prefixoL, int *identificadorL);
+
+void registroEmprestimo(emprestimo **emprestimos,int *contadorE,int *prefixoE,int *identificadorE);
 
 
 #endif

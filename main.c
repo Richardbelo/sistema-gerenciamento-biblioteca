@@ -11,7 +11,8 @@ int main() {
     setlocale(LC_ALL, "pt_BR.UTF-8");
     system("cls");
     int contadorU = 0,prefixoU = 100,identificadorU = 0;
-    int contadorL = 0,prefixoL = 100,identificadorL = 0;
+    int contadorL = 0,prefixoL = 110,identificadorL = 0;
+    int contadorE = 0,prefixoE = 120,identificadorE = 0;
     int opc;
     usuario *usuarios = NULL;
     livro *livros = NULL;
@@ -39,10 +40,12 @@ int main() {
                 menuUsuario(&contadorU,&prefixoU,&identificadorU,&usuarios);
                 break;
             case 2:
-
+                menuLivro(&contadorL,&prefixoL,&identificadorL,&livros);
                 break;
             case 3:
-
+                if(contadorU > 0 && contadorL > 0){
+                    menuEmprestimo(&contadorE,&prefixoE,&identificadorE,&emprestimos,usuarios,contadorU,livros,contadorL);
+                }
                 break;
             case 4:
 
