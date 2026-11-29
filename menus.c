@@ -5,6 +5,9 @@
 #include <locale.h>
 #include "buscas.h"
 
+
+// Recebe e valida a opção numérica selecionada pelo usuário.
+// Retorna zero quando a opção está fora do intervalo permitido.
 int escolherOpcao(int limite){
     int opc;
     scanf("%d",&opc);
@@ -17,6 +20,10 @@ int escolherOpcao(int limite){
     }
 }
 
+/*
+ * Gerencia o submenu de usuários, permitindo realizar
+ * novos cadastros, pesquisas e retornar ao menu principal.
+ */
 void menuUsuario(int *contadorU,int *prefixoU,int *identificadorU,usuario **usuarios){
         int opc;
         do
@@ -36,6 +43,8 @@ void menuUsuario(int *contadorU,int *prefixoU,int *identificadorU,usuario **usua
             switch (opc)
             {
             case 1:{
+              // Amplia o vetor de usuários para permitir um novo cadastro,
+              // preservando os registros existentes.
               usuario *temporario = realloc(*usuarios,(*contadorU + 1) * sizeof(usuario));
               if (temporario != NULL)
               {
@@ -68,6 +77,11 @@ void menuUsuario(int *contadorU,int *prefixoU,int *identificadorU,usuario **usua
         
 }
 
+
+/*
+ * Gerencia o submenu de livros, permitindo cadastrar,
+ * pesquisar e adicionar exemplares ao acervo da biblioteca.
+ */
 void menuLivro(int *contadorL,int *prefixoL,int *identificadorL,livro **livros){
     int opc;
     do
@@ -88,6 +102,7 @@ void menuLivro(int *contadorL,int *prefixoL,int *identificadorL,livro **livros){
         switch (opc)
         {
         case 1:{
+            // Amplia o vetor de livros para armazenar um novo registro.
             livro *temporario = realloc(*livros, (*contadorL+1) * sizeof(livro));
             if (temporario != NULL)
             {
@@ -113,10 +128,12 @@ void menuLivro(int *contadorL,int *prefixoL,int *identificadorL,livro **livros){
             }
             system("cls");
             break;
+        // Localiza o livro pelo código e permite acrescentar
+        // novos exemplares ao seu estoque.
         case 3:{
             if(*contadorL > 0){
                 int indiceL,codigoProcurado;
-                printf("Digite o códigio do livro que deseja aumentar a quantia de exemplares:\n");
+                printf("Digite o código do livro que deseja aumentar a quantia de exemplares:\n");
                 scanf("%d", &codigoProcurado);
                 indiceL = buscaNum(2,*livros,*contadorL,codigoProcurado);
                 if (indiceL != -1)
@@ -135,6 +152,8 @@ void menuLivro(int *contadorL,int *prefixoL,int *identificadorL,livro **livros){
                         }
                         system("cls");
                     } while (exemplaresSomados < 1);
+                    // Atualiza a quantidade de exemplares, restabelece
+                    // a disponibilidade do livro e salva as alterações.
                     (*livros)[indiceL].exemplaresDisponiveis += exemplaresSomados;
                     (*livros)[indiceL].disponivel = true;
                     salvarRegistro(2,*livros,0,NULL,0,NULL,*contadorL);
@@ -159,6 +178,11 @@ void menuLivro(int *contadorL,int *prefixoL,int *identificadorL,livro **livros){
 }
 
 
+/*
+ * Gerencia as operações de empréstimo, pesquisa e devolução,
+ * mantendo a integração entre os registros de usuários,
+ * livros e empréstimos.
+ */
 void menuEmprestimo(int *contadorE,int *prefixoE,int *identificadorE,emprestimo **emprestimos,const usuario *usuarios,int contadorU,livro *livros,int contadorL){
     int opc;
     do
@@ -178,6 +202,8 @@ void menuEmprestimo(int *contadorE,int *prefixoE,int *identificadorE,emprestimo 
             switch (opc)
             {
             case 1:{
+            // Verifica a existência do usuário e do livro
+            // antes de prosseguir com o registro do empréstimo.
             int indiceU,indiceL,codigoProcurado,matriculaProcurada;
             printf("Insira o número da matrícula do usuário que está solicitando o empréstimo:\n");
             scanf("%d", &matriculaProcurada);
@@ -195,14 +221,20 @@ void menuEmprestimo(int *contadorE,int *prefixoE,int *identificadorE,emprestimo 
                 printf("\nNão foi cadastrado esse código de livro!\n");
                 system("pause");
             }else{
+                // Autoriza o empréstimo somente quando existem
+                // exemplares disponíveis no acervo.
                 if(livros[indiceL].exemplaresDisponiveis > 0){
                     emprestimo *temporario = realloc(*emprestimos,(*contadorE+1) * sizeof(emprestimo));
                     if(temporario != NULL){
+                        // Reduz a quantidade de exemplares disponíveis e altera
+                        // o status do livro caso o estoque seja esgotado.
                         livros[indiceL].exemplaresDisponiveis--;
                         if(livros[indiceL].exemplaresDisponiveis == 0){
                         livros[indiceL].disponivel = false;
                      }
                         *emprestimos = temporario;
+                        // Vincula o empréstimo ao usuário e ao livro selecionados,
+                        // realiza o registro e atualiza os arquivos de dados.
                         (*emprestimos)[*contadorE].matriculaUsuario = matriculaProcurada;
                         (*emprestimos)[*contadorE].codigoLivro = codigoProcurado;
                         registroEmprestimo(emprestimos,contadorE,prefixoE,identificadorE);
@@ -232,6 +264,8 @@ void menuEmprestimo(int *contadorE,int *prefixoE,int *identificadorE,emprestimo 
             }
             system("cls");
                 break;
+            // Localiza o empréstimo pelo código e verifica
+            // se ele permanece ativo para realizar a devolução.    
             case 3:{
             int indiceE,indiceL,codigoProcurado;
                 if (*contadorE > 0)
@@ -243,6 +277,8 @@ void menuEmprestimo(int *contadorE,int *prefixoE,int *identificadorE,emprestimo 
                     {
                         if((*emprestimos)[indiceE].emprestimoAtivo){
                         indiceL = buscaNum(2,livros,contadorL,(*emprestimos)[indiceE].codigoLivro);
+                        // Devolve o exemplar ao estoque, restabelece a disponibilidade
+                        // do livro e encerra o empréstimo, salvando as alterações.
                         livros[indiceL].exemplaresDisponiveis++;
                         livros[indiceL].disponivel = true;
                         (*emprestimos)[indiceE].emprestimoAtivo = false;

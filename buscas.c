@@ -5,7 +5,13 @@
 #include "buscas.h"
 #include "menus.h"
 
+
+/*
+ * Realiza uma busca sequencial por identificadores numéricos,
+ * utilizando uma função genérica para usuários, livros e empréstimos.
+ */
 int buscaNum(int tipo,const void *listaProcurada,int contador,int valorProcurado){
+    // Determina o tipo de estrutura que será utilizado na busca.
     switch (tipo)
     {
     case 1:{
@@ -39,8 +45,15 @@ int buscaNum(int tipo,const void *listaProcurada,int contador,int valorProcurado
         return -1; 
     }
     }
+    return -1;
 }
 
+
+/*
+ * Realiza buscas textuais por correspondência parcial,
+ * permitindo ao usuário confirmar o registro encontrado
+ * ou continuar procurando entre os demais registros.
+ */
 int buscaChar(int tipo,const void *listaProcurada,int campo,int contador,const char *caracteresProcurado){
     int validador;
     switch (tipo)
@@ -77,6 +90,8 @@ int buscaChar(int tipo,const void *listaProcurada,int campo,int contador,const c
     }
     case 2:{
         const livro *listaL = listaProcurada;
+        // Define o campo utilizado na pesquisa de livros:
+        // título, autor ou editora.
         switch (campo)
         {
         case 1:
@@ -188,6 +203,10 @@ int buscaChar(int tipo,const void *listaProcurada,int campo,int contador,const c
     return -1;
 }
 
+/*
+ * Gerencia a pesquisa de empréstimos por código,
+ * apresentando os dados e o status do registro encontrado.
+ */
 void buscaEmprestimo(
     const emprestimo *emprestimos,int contadorE,
     const usuario *usuarios, int contadorU,
@@ -211,6 +230,8 @@ void buscaEmprestimo(
             scanf("%d", &codigoProcurado);
             indiceE = buscaNum(3,emprestimos,contadorE,codigoProcurado);
             system("cls");
+            // Recupera os dados do usuário e do livro vinculados
+            // ao empréstimo por meio de seus respectivos identificadores.
             if (indiceE != -1){
                  printf("==============================================\n");
                  printf("Código do Empréstimo: %d\n", emprestimos[indiceE].codigoEmprestimo);
@@ -240,6 +261,11 @@ void buscaEmprestimo(
     
 }
 
+
+/*
+ * Gerencia o menu de pesquisa de livros, permitindo
+ * consultas por código, título, autor ou editora.
+ */
 void buscaLivro(const livro *livros, int contadorL){
     int opc,indiceL,campoEscolhido,codigoProcurado;
     char caracteresProcurado[101];
@@ -287,7 +313,8 @@ void buscaLivro(const livro *livros, int contadorL){
                 system("pause");
                 system("cls");
                 break;
-            
+            // Disponibiliza os diferentes campos de pesquisa textual
+            // e encaminha o critério selecionado para a função buscaChar.
             case 2:
             do
             {
@@ -349,6 +376,11 @@ void buscaLivro(const livro *livros, int contadorL){
     
 }
 
+
+/*
+ * Gerencia o menu de pesquisa de usuários,
+ * permitindo consultas por matrícula ou nome.
+ */
 void buscaUsuario(const usuario *usuarios, int contadorU){
     int opc,indiceU,matriculaProcurada;
     char nomeProcurado[101];
@@ -392,6 +424,7 @@ void buscaUsuario(const usuario *usuarios, int contadorU){
         case 2:
         printf("Digite o nome do Usuário:\n");
         fgets(nomeProcurado,sizeof(nomeProcurado),stdin);
+        // Remove a quebra de linha da entrada antes da pesquisa textual.
         nomeProcurado[strcspn(nomeProcurado, "\n")] = '\0';
         indiceU = buscaChar(1,usuarios,0,contadorU,nomeProcurado);
         if(indiceU == -1){

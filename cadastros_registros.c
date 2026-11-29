@@ -4,7 +4,14 @@
 #include "cadastros_registros.h"
 #include "buscas.h"
 
+
+/*
+ * Centraliza a persistência dos registros de usuários,
+ * livros e empréstimos em seus respectivos arquivos de texto.
+ */
 void salvarRegistro(int tipo,const void *registro,int contadorE,const usuario *vetorU,int contadorU,const livro *vetorL,int contadorL){
+    // Seleciona o tipo de registro e regrava o arquivo correspondente
+    // com os dados atualmente armazenados em memória.
     switch (tipo)
     {
     case 1:{
@@ -21,7 +28,7 @@ void salvarRegistro(int tipo,const void *registro,int contadorE,const usuario *v
        for(int i = 0;i < contadorU;i++){
         fprintf(arquivo,"Nome do usuário: %s\n", usuarios[i].nome);
         fprintf(arquivo,"Curso: %s\n", usuarios[i].curso);
-        fprintf(arquivo,"Matricula: %d\n", usuarios[i].matricula);
+        fprintf(arquivo,"Matrícula: %d\n", usuarios[i].matricula);
         fprintf(arquivo,"Telefone: %s\n", usuarios[i].telefone);
         fprintf(arquivo,"Data de cadastro: %02d/%02d/%d\n", usuarios[i].dataCadastro.dias,usuarios[i].dataCadastro.meses,usuarios[i].dataCadastro.anos);
         fprintf(arquivo,"=====================================================\n");
@@ -76,6 +83,8 @@ void salvarRegistro(int tipo,const void *registro,int contadorE,const usuario *v
        fprintf(arquivo,"=====================================================\n");
        fprintf(arquivo,"EMPRÉSTIMOS REGISTRADOS ATUALMENTE:\n");
        fprintf(arquivo,"=====================================================\n");
+       // Recupera os dados dos usuários e livros vinculados aos
+       // empréstimos para complementar as informações do arquivo.
        for(int i = 0;i < contadorE;i++){
         fprintf(arquivo,"Código do Empréstimo: %d\n", emprestimos[i].codigoEmprestimo);
         indiceU = buscaNum(1,vetorU,contadorU,emprestimos[i].matriculaUsuario);
@@ -99,6 +108,10 @@ void salvarRegistro(int tipo,const void *registro,int contadorE,const usuario *v
     }
 }
 
+/*
+ * Solicita e valida os componentes de uma data,
+ * respeitando os intervalos de anos, meses e dias definidos.
+ */
 void gerarData(data *dataRegistrar){
     bool validador;
     do
@@ -131,7 +144,8 @@ void gerarData(data *dataRegistrar){
         validador = false;
        }
     } while (!validador);
-    
+  // Determina a quantidade máxima de dias do mês informado,
+  // considerando inclusive a ocorrência de anos bissextos.  
   int limiteDias;
   if(dataRegistrar->meses == 2){
      if((dataRegistrar->anos % 4 == 0 && dataRegistrar->anos % 100 != 0)|| dataRegistrar->anos % 400 == 0){
@@ -165,7 +179,13 @@ void gerarData(data *dataRegistrar){
 
 }
 
+/*
+ * Gera identificadores sequenciais utilizando um prefixo
+ * e um identificador incremental para cada tipo de registro.
+ */
 int gerarIdentificador(int *prefixo, int *identificador){
+    // Avança o prefixo a cada dez registros e reinicia
+    // o identificador incremental.
     if(*identificador == 10){
         *prefixo += 100;
         *identificador = 0;
@@ -177,6 +197,10 @@ int gerarIdentificador(int *prefixo, int *identificador){
     return identificante; 
 }
 
+/*
+ * Preenche os dados cadastrais de um novo usuário,
+ * atribuindo uma matrícula e registrando a data de cadastro.
+ */
 void cadastroUsuario(usuario **usuarios, int *contadorU, int *prefixoU,int *identificadorU){
     (*usuarios)[*contadorU].matricula = gerarIdentificador(prefixoU,identificadorU);
     getchar();
@@ -202,6 +226,10 @@ void cadastroUsuario(usuario **usuarios, int *contadorU, int *prefixoU,int *iden
     (*contadorU)++;
 }
 
+/*
+ * Registra as informações bibliográficas de um novo livro,
+ * atribuindo um código e definindo sua disponibilidade inicial.
+ */
 void cadastroLivro(livro **livros, int *contadorL, int *prefixoL, int *identificadorL){
     (*livros)[*contadorL].codigo = gerarIdentificador(prefixoL,identificadorL);
     getchar();
@@ -211,11 +239,17 @@ void cadastroLivro(livro **livros, int *contadorL, int *prefixoL, int *identific
     (*livros)[*contadorL].titulo[strcspn((*livros)[*contadorL].titulo, "\n")] = '\0';
     system("cls");
 
+    // Valida o ano de publicação, permitindo valores negativos
+    // para datas anteriores a Cristo e rejeitando o ano zero
+    // e anos posteriores a 2026.
     do{
     system("cls");
     printf("Digite o ano em que %s foi publicado:\n", (*livros)[*contadorL].titulo);
     scanf("%d", &(*livros)[*contadorL].anoPublicacao);
     getchar();
+    
+    // Define a disponibilidade inicial do livro conforme
+    // a quantidade de exemplares cadastrados.
     if ((*livros)[*contadorL].anoPublicacao == 0)
     {
         printf("\nO ano 0 não é permitido na contagem histórica tradicional.\n");
@@ -261,10 +295,16 @@ void cadastroLivro(livro **livros, int *contadorL, int *prefixoL, int *identific
     (*contadorL)++;
 }
 
+/*
+ * Inicializa um novo empréstimo, atribuindo seu código,
+ * data de realização, prazo de devolução e status ativo.
+ */
 void registroEmprestimo(emprestimo **emprestimos,int *contadorE,int *prefixoE,int *identificadorE){
     (*emprestimos)[*contadorE].codigoEmprestimo = gerarIdentificador(prefixoE,identificadorE);
 
     gerarData(&(*emprestimos)[*contadorE].dataEmprestimo);
+    // Determina o limite de dias do mês para calcular
+    // corretamente a data prevista de devolução.
     int limiteDias;
 
      if((*emprestimos)[*contadorE].dataEmprestimo.meses == 2){
@@ -281,10 +321,14 @@ void registroEmprestimo(emprestimo **emprestimos,int *contadorE,int *prefixoE,in
         }
        }
     
+    // Estabelece o prazo de devolução de sete dias
+    // a partir da data de realização do empréstimo.
     (*emprestimos)[*contadorE].dataEntrega.anos = (*emprestimos)[*contadorE].dataEmprestimo.anos;
     (*emprestimos)[*contadorE].dataEntrega.meses = (*emprestimos)[*contadorE].dataEmprestimo.meses;
     (*emprestimos)[*contadorE].dataEntrega.dias = (*emprestimos)[*contadorE].dataEmprestimo.dias + 7;
 
+    // Ajusta a data de devolução quando o prazo ultrapassa
+    // o último dia do mês, considerando também a mudança de ano.
     if((*emprestimos)[*contadorE].dataEntrega.dias > limiteDias){
         (*emprestimos)[*contadorE].dataEntrega.dias -= limiteDias;
         (*emprestimos)[*contadorE].dataEntrega.meses++;

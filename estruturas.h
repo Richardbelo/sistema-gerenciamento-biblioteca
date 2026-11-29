@@ -3,24 +3,28 @@
 
 #include <stdbool.h>
 
-typedef struct 
+// Representa uma data utilizada nos registros do sistema.
+typedef struct
 {
     int anos;
     int meses;
     int dias;
 }data;
 
-typedef struct 
+// Armazena os dados de um empréstimo e seus vínculos
+// com os registros de usuários e livros.
+typedef struct
 {
     data dataEmprestimo;
     data dataEntrega;
     int matriculaUsuario;
     int codigoLivro;
     int codigoEmprestimo;
-    bool emprestimoAtivo;
+    bool emprestimoAtivo; // true: ativo; false: devolvido.
 }emprestimo;
 
-typedef struct 
+// Armazena as informações cadastrais de um usuário.
+typedef struct
 {
     int matricula;
     char nome[101];
@@ -29,15 +33,17 @@ typedef struct
     data dataCadastro;
 }usuario;
 
-typedef struct 
+// Armazena as informações bibliográficas e a
+// disponibilidade de exemplares de um livro.
+typedef struct
 {
     int codigo;
     char autor[81];
     char titulo[101];
     char editora[61];
-    int anoPublicacao;
+    int anoPublicacao; // Negativo para anos anteriores a Cristo.
     int exemplaresDisponiveis;
-    bool disponivel;
+    bool disponivel; // true quando existem exemplares disponíveis.
 }livro;
 
 
