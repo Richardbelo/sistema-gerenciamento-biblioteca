@@ -27,7 +27,7 @@ void menuUsuario(int *contadorU,int *prefixoU,int *identificadorU,usuario **usua
                 printf(
                     "1. Cadastrar Usuário."
                     "\n2. Procurar Usuário."
-                    "\n3. Voltar ao menu principal."
+                    "\n3. Voltar ao menu Principal."
                     "\nDigite a sua escolha:\n"
                 );
                 opc = escolherOpcao(3);
@@ -35,21 +35,32 @@ void menuUsuario(int *contadorU,int *prefixoU,int *identificadorU,usuario **usua
             }
             switch (opc)
             {
-            case 1:
+            case 1:{
               usuario *temporario = realloc(*usuarios,(*contadorU + 1) * sizeof(usuario));
               if (temporario != NULL)
               {
                 *usuarios = temporario;
                 cadastroUsuario(usuarios,contadorU,prefixoU,identificadorU);
                 salvarRegistro(1,*usuarios,0,NULL,*contadorU,NULL,0);
+                printf("Usuário cadastrado com sucesso!\n");
+                system("pause");
               }else{
                 printf("Não foi possível fazer um novo registro de usuário.\n");
                 system("pause");
               }
-              
+              system("cls");
+            }
                 break;
             
             case 2:
+            if (*contadorU > 0)
+            {
+                buscaUsuario(*usuarios,*contadorU);
+            }else{
+                printf("Nenhum Usuário foi registrado no sistema ainda.\n");
+                system("pause");
+            }
+            system("cls");
                 break;
             }
             
@@ -68,7 +79,7 @@ void menuLivro(int *contadorL,int *prefixoL,int *identificadorL,livro **livros){
                 "1. Cadastrar novo Livro."
                 "\n2. Procurar Livro."
                 "\n3. Adicionar exemplares."
-                "\n4. voltar ao menu principal."
+                "\n4. voltar ao menu Principal."
                 "\nDigite a sua escolha:\n"
             );
             opc = escolherOpcao(4);
@@ -76,26 +87,71 @@ void menuLivro(int *contadorL,int *prefixoL,int *identificadorL,livro **livros){
         }
         switch (opc)
         {
-        case 1:
+        case 1:{
             livro *temporario = realloc(*livros, (*contadorL+1) * sizeof(livro));
             if (temporario != NULL)
             {
                 *livros = temporario;
                 cadastroLivro(livros,contadorL,prefixoL,identificadorL);
                 salvarRegistro(2,*livros,0,NULL,0,NULL,*contadorL);
+                printf("Livro cadastrado com sucesso!\n");
+                system("pause");
             }else{
                 printf("Não foi possível fazer um novo registro de livro.\n");
                 system("pause");
             }
-            
+            system("cls");
             break;
-        
+        }
         case 2:
-            
+            if (*contadorL > 0)
+            {
+                buscaLivro(*livros,*contadorL);
+            }else{
+                printf("Nenhum Livro foi registrado no sistema ainda.\n");
+                system("pause");
+            }
+            system("cls");
             break;
-        case 3:
-
+        case 3:{
+            if(*contadorL > 0){
+                int indiceL,codigoProcurado;
+                printf("Digite o códigio do livro que deseja aumentar a quantia de exemplares:\n");
+                scanf("%d", &codigoProcurado);
+                indiceL = buscaNum(2,*livros,*contadorL,codigoProcurado);
+                if (indiceL != -1)
+                {
+                    system("cls");
+                    int exemplaresSomados;
+                    do
+                    {
+                        
+                        printf("Digite o número de exemplares que serão somados ao livro %s\n", (*livros)[indiceL].titulo);
+                        scanf("%d", &exemplaresSomados);
+                        if (exemplaresSomados < 1)
+                        {
+                            printf("\nInsira uma quantia de pelo menos 1 exemplar para ser acrescentado ao livro %s.\n", (*livros)[indiceL].titulo);
+                            system("pause");
+                        }
+                        system("cls");
+                    } while (exemplaresSomados < 1);
+                    (*livros)[indiceL].exemplaresDisponiveis += exemplaresSomados;
+                    (*livros)[indiceL].disponivel = true;
+                    salvarRegistro(2,*livros,0,NULL,0,NULL,*contadorL);
+                    printf("Exemplares adicionados com sucesso!\n");
+                    system("pause");                   
+                }else{
+                    printf("Não foi possível encontrar um livro que possua esse código.\n");
+                    system("pause");
+                }
+                
+            }else{
+                printf("Nenhum Livro foi registrado no sistema ainda.\n");
+                system("pause");
+            }
+            system("cls");
             break;
+        }
         }
     } while (opc != 4);
 
@@ -113,7 +169,7 @@ void menuEmprestimo(int *contadorE,int *prefixoE,int *identificadorE,emprestimo 
                 "1. Registrar Empréstimo"
                 "\n2. Procurar Empréstimo"
                 "\n3. Registrar Devolução"
-                "\n4. Voltar ao menu principal"
+                "\n4. Voltar ao menu Principal"
                 "\nDigite a sua escolha:\n"
             );
             opc = escolherOpcao(4);
@@ -123,12 +179,13 @@ void menuEmprestimo(int *contadorE,int *prefixoE,int *identificadorE,emprestimo 
             {
             case 1:{
             int indiceU,indiceL,codigoProcurado,matriculaProcurada;
-            printf("Insira o número da matricula que irá fazer o empréstimo:\n");
+            printf("Insira o número da matrícula do usuário que está solicitando o empréstimo:\n");
             scanf("%d", &matriculaProcurada);
             indiceU = buscaNum(1,usuarios,contadorU,matriculaProcurada);
             if(indiceU == -1){
                 printf("\nNão foi cadastrado esse número de matricula!\n");
                 system("pause");
+                system("cls");
                 break;
             }
             printf("Insira o número do código do livro que será emprestado:\n");
@@ -151,6 +208,8 @@ void menuEmprestimo(int *contadorE,int *prefixoE,int *identificadorE,emprestimo 
                         registroEmprestimo(emprestimos,contadorE,prefixoE,identificadorE);
                         salvarRegistro(2,livros,0,NULL,0,NULL,contadorL);
                         salvarRegistro(3,*emprestimos,*contadorE,usuarios,contadorU,livros,contadorL);
+                        printf("Empréstimo registrado com sucesso!\n");
+                        system("pause");
                     }else{
                         printf("\nNão foi possível fazer um novo registro de Empréstimo.\n");
                         system("pause");
@@ -161,15 +220,53 @@ void menuEmprestimo(int *contadorE,int *prefixoE,int *identificadorE,emprestimo 
                 }
             }
         }
+                system("cls");
                 break;
             case 2:
-
+            if (*contadorE > 0)
+            {
+                buscaEmprestimo(*emprestimos,*contadorE,usuarios,contadorU,livros,contadorL);
+            }else{
+                printf("Nenhum Empréstimo foi registrado no sistema ainda.\n");
+                system("pause");
+            }
+            system("cls");
                 break;
-            case 3:
-
+            case 3:{
+            int indiceE,indiceL,codigoProcurado;
+                if (*contadorE > 0)
+             {
+                printf("Insira o código do empréstimo que será devolvido:\n");
+                scanf("%d", &codigoProcurado);
+                indiceE = buscaNum(3,*emprestimos,*contadorE,codigoProcurado);
+                    if (indiceE != -1)
+                    {
+                        if((*emprestimos)[indiceE].emprestimoAtivo){
+                        indiceL = buscaNum(2,livros,contadorL,(*emprestimos)[indiceE].codigoLivro);
+                        livros[indiceL].exemplaresDisponiveis++;
+                        livros[indiceL].disponivel = true;
+                        (*emprestimos)[indiceE].emprestimoAtivo = false;
+                         salvarRegistro(2,livros,0,NULL,0,NULL,contadorL);
+                         salvarRegistro(3,*emprestimos,*contadorE,usuarios,contadorU,livros,contadorL);
+                         printf("Devolução registrada com sucesso!\n");
+                         system("pause");
+                        }else{
+                            printf("Esse empréstimo já foi devolvido.\n");
+                            system("pause");
+                        }
+                    }else{
+                        printf("Não foi possível encontrar um empréstimo que possua esse código.\n");
+                        system("pause");
+                    }
+                
+                }else{
+                    printf("Nenhum empréstimo foi registrado ainda.\n");
+                    system("pause");
+                }
+                system("cls");
                 break;
             }
-            
+        }  
         } while (opc == 0);
         
     } while (opc != 4);

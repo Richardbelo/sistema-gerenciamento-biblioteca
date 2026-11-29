@@ -24,7 +24,7 @@ int main() {
         do
         {
             printf(
-                "\n1. Gerenciar Usuários"
+                "1. Gerenciar Usuários"
                 "\n2. Gerenciar Livros"
                 "\n3. Gerenciar Empréstimo"
                 "\n4. Consultas e Relatórios"
@@ -45,7 +45,11 @@ int main() {
             case 3:
                 if(contadorU > 0 && contadorL > 0){
                     menuEmprestimo(&contadorE,&prefixoE,&identificadorE,&emprestimos,usuarios,contadorU,livros,contadorL);
+                }else{
+                    printf("Antes de entrar nos registros de empréstimo registre pelo menos um usuário e um livro para prosseguir.\n");
+                    system("pause");
                 }
+                system("cls");
                 break;
             case 4:
 

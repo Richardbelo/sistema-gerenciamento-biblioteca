@@ -42,7 +42,13 @@ void salvarRegistro(int tipo,const void *registro,int contadorE,const usuario *v
        fprintf(arquivo,"=====================================================\n");
        for(int i = 0;i < contadorL;i++){
             fprintf(arquivo,"Título do livro: %s\n", livros[i].titulo);
-            fprintf(arquivo,"Ano de publicação: %d\n", livros[i].anoPublicacao);
+            if(livros[i].anoPublicacao > 0){
+             fprintf(arquivo,"Ano de publicação: %d d.C.\n", livros[i].anoPublicacao);
+            }else
+            {
+             fprintf(arquivo,"Ano de publicação: %d a.C.\n", -livros[i].anoPublicacao);   
+            }
+            
             fprintf(arquivo,"Código: %d\n", livros[i].codigo);
             fprintf(arquivo,"Autoria: %s\n", livros[i].autor);
             fprintf(arquivo,"Editora: %s\n", livros[i].editora);
@@ -151,7 +157,7 @@ void gerarData(data *dataRegistrar){
         validador = true;
         system("cls");
        }else{
-        printf("Mês registrado está menor que o mínimo ou maior que o máximo\n");
+        printf("O dia informado está fora do intervalo permitido.\n");
         system("pause");
         validador = false;
        }
@@ -180,17 +186,18 @@ void cadastroUsuario(usuario **usuarios, int *contadorU, int *prefixoU,int *iden
     (*usuarios)[*contadorU].nome[strcspn((*usuarios)[*contadorU].nome, "\n")] = '\0';
     system("cls");
 
-    printf("\nDigite o curso de %s:\n", (*usuarios)[*contadorU].nome);
+    printf("Digite o curso de %s:\n", (*usuarios)[*contadorU].nome);
     fgets((*usuarios)[*contadorU].curso,sizeof((*usuarios)[*contadorU].curso),stdin);
     (*usuarios)[*contadorU].curso[strcspn((*usuarios)[*contadorU].curso, "\n")] = '\0';
     system("cls");
 
-    printf("\ndigite o contato de %s:\n", (*usuarios)[*contadorU].nome);
+    printf("digite o contato de %s:\n", (*usuarios)[*contadorU].nome);
     fgets((*usuarios)[*contadorU].telefone,sizeof((*usuarios)[*contadorU].telefone),stdin);
     (*usuarios)[*contadorU].telefone[strcspn((*usuarios)[*contadorU].telefone, "\n")] = '\0';
     
 
     gerarData(&(*usuarios)[*contadorU].dataCadastro);
+    system("cls");
 
     (*contadorU)++;
 }
@@ -204,11 +211,26 @@ void cadastroLivro(livro **livros, int *contadorL, int *prefixoL, int *identific
     (*livros)[*contadorL].titulo[strcspn((*livros)[*contadorL].titulo, "\n")] = '\0';
     system("cls");
 
+    do{
+    system("cls");
     printf("Digite o ano em que %s foi publicado:\n", (*livros)[*contadorL].titulo);
     scanf("%d", &(*livros)[*contadorL].anoPublicacao);
     getchar();
+    if ((*livros)[*contadorL].anoPublicacao == 0)
+    {
+        printf("\nO ano 0 não é permitido na contagem histórica tradicional.\n");
+        system("pause");
+    }
+    if ((*livros)[*contadorL].anoPublicacao > 2026)
+    {
+        printf("\nO ano inserido é maior que o ano atual.\n");
+        system("pause");
+    }
+    
+    
+    }while ((*livros)[*contadorL].anoPublicacao == 0 || (*livros)[*contadorL].anoPublicacao > 2026);
     system("cls");
-
+    
     printf("Digite o nome do autor de %s:\n", (*livros)[*contadorL].titulo);
     fgets((*livros)[*contadorL].autor,sizeof((*livros)[*contadorL].autor),stdin);
     (*livros)[*contadorL].autor[strcspn((*livros)[*contadorL].autor, "\n")] = '\0';
@@ -224,10 +246,11 @@ void cadastroLivro(livro **livros, int *contadorL, int *prefixoL, int *identific
         printf("\nDigite o número de exemplares de %s:\n", (*livros)[*contadorL].titulo);
         scanf("%d", &(*livros)[*contadorL].exemplaresDisponiveis);
         if( (*livros)[*contadorL].exemplaresDisponiveis < 0){
-            printf("Insira uma quantia que seje maior ou igual a 0.\n");
+            printf("Insira uma quantia que seja maior ou igual a 0.\n");
             system("pause");
         }
     } while ((*livros)[*contadorL].exemplaresDisponiveis < 0);
+    system("cls");
     
     if((*livros)[*contadorL].exemplaresDisponiveis > 0){
         (*livros)[*contadorL].disponivel = true;

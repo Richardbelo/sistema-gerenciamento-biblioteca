@@ -89,6 +89,7 @@ int buscaChar(int tipo,const void *listaProcurada,int campo,int contador,const c
                 }else{
                     printf("Ano publicado: %d a.C.\n", -listaL[i].anoPublicacao);
                 }
+                printf("Código: %d\n", listaL[i].codigo);
                 printf("Autoria: %s\n", listaL[i].autor);
                 printf("Editora: %s\n", listaL[i].editora);
                 printf("Exemplares para empréstimo: %d\n", listaL[i].exemplaresDisponiveis);
@@ -122,6 +123,7 @@ int buscaChar(int tipo,const void *listaProcurada,int campo,int contador,const c
                 }else{
                     printf("Ano publicado: %d a.C.\n", -listaL[i].anoPublicacao);
                 }
+                printf("Código: %d\n", listaL[i].codigo);
                 printf("Autoria: %s\n", listaL[i].autor);
                 printf("Editora: %s\n", listaL[i].editora);
                 printf("Exemplares para empréstimo: %d\n", listaL[i].exemplaresDisponiveis);
@@ -155,7 +157,7 @@ int buscaChar(int tipo,const void *listaProcurada,int campo,int contador,const c
                 }else{
                     printf("Ano publicado: %d a.C.\n", -listaL[i].anoPublicacao);
                 }
-                printf("Código: %d", listaL[i].codigo);
+                printf("Código: %d\n", listaL[i].codigo);
                 printf("Autoria: %s\n", listaL[i].autor);
                 printf("Editora: %s\n", listaL[i].editora);
                 printf("Exemplares para empréstimo: %d\n", listaL[i].exemplaresDisponiveis);
@@ -231,6 +233,7 @@ void buscaEmprestimo(
                 printf("Não foi possível encontrar o Empréstimo que possua esse código.\n");
                 system("pause");
             }
+            system("cls");
         }
         
     } while (opc != 2);
@@ -282,6 +285,7 @@ void buscaLivro(const livro *livros, int contadorL){
                     printf("Não foi possível encontrar um livro que possua esse código.\n");
                 }
                 system("pause");
+                system("cls");
                 break;
             
             case 2:
@@ -308,6 +312,7 @@ void buscaLivro(const livro *livros, int contadorL){
                     if (indiceL == -1){
                         printf("Não foi possível encontrar o livro desejado nos registros.\n");
                         system("pause");
+                        
                     }
                 }
 
@@ -334,7 +339,7 @@ void buscaLivro(const livro *livros, int contadorL){
                         system("pause");
                     }                    
                 }
-                
+                system("cls");
                 
                 
             } while (campoEscolhido != 4);
@@ -382,6 +387,7 @@ void buscaUsuario(const usuario *usuarios, int contadorU){
             printf("Não foi possível encontrar um usuário que possua essa matrícula.\n");
             system("pause");
         }  
+        system("cls");
             break;
         case 2:
         printf("Digite o nome do Usuário:\n");
@@ -392,6 +398,7 @@ void buscaUsuario(const usuario *usuarios, int contadorU){
             printf("Não foi possível encontrar o Usuário desejado nos registros.\n");
             system("pause");
         }
+        system("cls");
             break;
         }
         
